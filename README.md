@@ -2,7 +2,7 @@
 
 Sony BRAVIA XR-85X95EL（国行，VH22 / Android 12）换到亚太 XR-85X95L Google TV 的一次实测记录，以及一段给 DeepSeek/AI 助手的提示词。
 
-> **状态：private draft（2026-12-25）。** 机主报告已进入 Google TV 主界面；恢复出厂后网络 ADB 调试被关闭，尚待重新开启后补最终只读回读（slot / fingerprint / GMS）。公开前请先读完下面的限制。
+> **状态：2026-12-25 已回读验证。** 活动槽 `_a`、亚太 `BRAVIA_VH22_M_PA` / 682491、`verifiedbootstate=green`、Bootloader locked、`veritymode=enforcing`；Google TV launcher、Play Store、GMS/GSF、Chromecast（mediashell）均在机。限制见下。
 
 ## 先读
 
@@ -29,15 +29,30 @@ Sony BRAVIA XR-85X95EL（国行，VH22 / Android 12）换到亚太 XR-85X95L Goo
 
 官方来源线索：Sony Singapore 的 XR-85X95L 支持页（v6.8249，2026-12-16）。固件以 Sony 官方发布为准；本仓库不转载固件本体或带 token 的下载地址。
 
+### 回读实测（2026-12-25）
+
+- `ro.build.fingerprint`：`Sony/BRAVIA_VH22_M_PA/BRAVIA_VH22:12/STT2.230505.001.S176/682491:user/release-keys`
+- `ro.product.name`：`BRAVIA_VH22_M_PA`；`ro.product.device`：`BRAVIA_VH22`；`ro.boot.slot_suffix`：`_a`
+- `ro.boot.verifiedbootstate=green`；`ro.boot.vbmeta.device_state=locked`；`ro.boot.veritymode=enforcing`；安全补丁 `2026-10-01`
+- `ro.boot.product.hardware.sku=XR-85X95EL`（SKU 未变）
+- 在机：`com.android.vending` 54.8.13-31、`com.google.android.gms` 26.49.34、`com.google.android.gsf`、`com.google.android.apps.tv.launcherx`、`com.google.android.apps.mediashell`（Chromecast）、`com.netflix.ninja`
+- 机主现场确认：Google 登录、Play 商店、投屏、Netflix、Disney+、亚太原厂 OTA 通道可用。这部分不在 ADB 回读范围；回读时 `pm list packages` 未见 Disney+ 包（可能尚未重装）。
+
 ## 执行摘要
 
-1. 确认 `ro.build.version.incremental=682461`、slot `_b`、`verifiedbootstate=green`、`veritymode=enforcing`；备份应用、设置。
+1. **先关闭“自动检查更新”**（或临时停 `com.sony.dtv.otaurlprovisioning`，防止国行在线升到 682491 同版本堵死退路），再确认 `ro.build.version.incremental=682461`、slot `_b`、`verifiedbootstate=green`、`veritymode=enforcing`；备份应用、设置。
 2. 准备 APAC XR-85X95L 的 Sony 官方包，校验 SHA-256 后解出内层 zip 与 `.dep`，推到 `/storage/emulated/0/sony-update/`。
 3. `pm grant com.sony.dtv.systemupdate android.permission.READ_EXTERNAL_STORAGE`；`pm disable-user --user 0 com.sony.dtv.otaurlprovisioning`。
-4. 通过 ADB 启动 `com.sony.dtv.systemupdate/.service.NddManualAgentService`，action `com.sony.dtv.intent.action.START_UPDATE`，Extra `com.sony.dtv.intent.extra.URL`（内层 zip 的 `file://` 路径）和 `com.sony.dtv.intent.extra.SEAECH_TYPE=0`。
+4. 通过 ADB 启动 `com.sony.dtv.systemupdate/.service.NddManualAgentService`，action `com.sony.dtv.intent.action.START_UPDATE`，Extra `com.sony.dtv.intent.extra.URL`（内层 zip 的 `file://` 路径）和 `com.sony.dtv.intent.extra.SEAECH_TYPE=0`。**`SEAECH_TYPE` 就是 Sony 原厂的错拼，别改成 `SEARCH_TYPE`**。
 5. 看 logcat 到 `onPayloadApplicationComplete(errorCode=0)` 与 status=6 才确认写完；本次实测从 status 2→3→4→5→6，约 6 分钟。
-6. `SwitchSlotActivity`（action `com.sony.dtv.intent.action.SHOW_UPDATE_CONFIRMATION`）切槽重启；出现 SONY ↔ Google TV 循环后，断电并按住机身电源键约 10–30 秒强制恢复出厂。
+6. `SwitchSlotActivity`（action `com.sony.dtv.intent.action.SHOW_UPDATE_CONFIRMATION`）切槽重启；出现 SONY ↔ Google TV 循环后，断电并按住机身电源键同时插电，直到白色 LED 亮或屏幕出现清除圆圈 / Erasing 就松手（按久了自动关机也别慌，遥控器正常开机即可）。
 7. 进入 Google TV 后重新开启网络 ADB，回读验证。
+
+## 三个照抄容易翻车的点
+
+1. **初始化必须能访问 Google / Sony 海外服务**。恢复出厂后第一次进 Google TV 向导，要能正常联网（代理出口最好与所选地区一致；本例 PAA 可选香港/新加坡）。卡住先查网络和电视日期（日期不对 Google 服务会异常），不一定是变砖。
+2. **强制重置的松手时机**：按住机身电源键的同时插电，直到白色 LED 亮起或出现清除圆圈 / Erasing 再松手；按太久自动关机也别慌，用遥控器正常开机即可。
+3. **`SEAECH_TYPE` 是 Sony 原厂拼写（拼错的）**：`com.sony.dtv.intent.extra.SEAECH_TYPE`，别自动“纠正”为 `SEARCH_TYPE`，否则指令失效。
 
 ## 实测细节（重要）
 
