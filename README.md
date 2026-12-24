@@ -1,5 +1,7 @@
 # sony-bravia-cn-to-global
 
+**分享标题建议**：国行索尼免拆机、免解锁、保绿锁直刷原厂亚太 Google TV（别叫“越狱 / root”，这次没有解锁 Bootloader，也不丢 4K 流媒体所需的认证链）。
+
 Sony BRAVIA XR-85X95EL（国行，VH22 / Android 12）换到亚太 XR-85X95L Google TV 的一次实测记录，以及一段给 DeepSeek/AI 助手的提示词。
 
 > **状态：2026-12-25 已回读验证。** 活动槽 `_a`、亚太 `BRAVIA_VH22_M_PA` / 682491、`verifiedbootstate=green`、Bootloader locked、`veritymode=enforcing`；Google TV launcher、Play Store、GMS/GSF、Chromecast（mediashell）均在机。限制见下。
