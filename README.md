@@ -38,7 +38,15 @@ Sony BRAVIA XR-85X95EL（国行，VH22 / Android 12）换到亚太 XR-85X95L Goo
 - `ro.boot.verifiedbootstate=green`；`ro.boot.vbmeta.device_state=locked`；`ro.boot.veritymode=enforcing`；安全补丁 `2026-10-01`
 - `ro.boot.product.hardware.sku=XR-85X95EL`（SKU 未变）
 - 在机：`com.android.vending` 54.8.13-31、`com.google.android.gms` 26.49.34、`com.google.android.gsf`、`com.google.android.apps.tv.launcherx`、`com.google.android.apps.mediashell`（Chromecast）、`com.netflix.ninja`
-- 机主现场确认：Google 登录、Play 商店、投屏、Netflix、Disney+、亚太原厂 OTA 通道可用。这部分不在 ADB 回读范围；回读时 `pm list packages` 未见 Disney+ 包（可能尚未重装）。
+- 机主现场确认：Google 登录、Play 商店、投屏、Netflix、Disney+、亚太原厂 OTA 通道可用。Disney+ 在回读前已被机主在另一个窗口卸载，所以回读时的包列表里没有它；不是固件缺失。
+
+### 截图
+
+- [screenshots/after-about-build.png](screenshots/after-about-build.png)：回读后“关于”页，`BRAVIA_VH22_M_PA` / `S176` / `682491`，内核 `4.19.260-ab682491`。
+- [screenshots/before-software-update-menu.png](screenshots/before-software-update-menu.png)：更新前国行“系统软件更新”菜单（只有联网检查）。
+- [screenshots/before-update-available.png](screenshots/before-update-available.png)：更新前 CN 通道提示有可用更新；**不要点“更新电视软件”**。
+
+Google TV 首页截图含账户头像和推荐内容，未入库。
 
 ## 执行摘要
 
