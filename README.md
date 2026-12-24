@@ -1,8 +1,8 @@
 # sony-bravia-cn-to-global
 
-**分享标题建议**：国行索尼免拆机、免解锁、保绿锁直刷原厂亚太 Google TV（别叫“越狱 / root”，这次没有解锁 Bootloader，也不丢 4K 流媒体所需的认证链）。
+**分享标题建议**：国行索尼免拆机、免解锁、保绿锁直刷原厂亚太 Google TV（别叫“越狱 / root”：这次没有解锁 Bootloader，绿锁与 verity 原样；4K 流媒体的实际逐项播放未在全盘验证，不写“零损失”）。
 
-Sony BRAVIA XR-85X95EL（国行，VH22 / Android 12）换到亚太 XR-85X95L Google TV 的一次实测记录，以及一段给 DeepSeek/AI 助手的提示词。
+Sony BRAVIA XR-85X95EL（国行，VH22 / Android 12）换到亚太 XR-85X95L Google TV 的一次实测记录，以及一段给 DeepSeek/AI 助手的提示词。本次由 **DeepSeek Harness 的 agent** 经本机终端 + ADB 完成。
 
 > **状态：2026-12-25 已回读验证。** 活动槽 `_a`、亚太 `BRAVIA_VH22_M_PA` / 682491、`verifiedbootstate=green`、Bootloader locked、`veritymode=enforcing`；Google TV launcher、Play Store、GMS/GSF、Chromecast（mediashell）均在机。限制见下。
 
@@ -13,6 +13,28 @@ Sony BRAVIA XR-85X95EL（国行，VH22 / Android 12）换到亚太 XR-85X95L Goo
 - **单程票风险**：切槽后新系统可能要求强制恢复出厂；恢复出厂只清用户数据，**不切回旧槽**。CN 6.8246 与 APAC 6.8249 的 build 都是 682491，不能指望 CN 6.8246 作为即时回退包。
 - 没有本型号的第二个公开复现；不适合无经验用户照抄。
 - 原版固件和带 token 的下载链接不在本仓库内，只给出 Sony 官方支持页线索与校验值。
+
+## 这件事能带来什么：5 个价值
+
+限定于「同平台、海外有对应官方包、其余前提满足」的机器；不是所有国行都保证。
+
+1. **不碰解锁与 root，原厂安全链保持原样。** 全程是 Sony 官方签名 OTA 写入非活动槽。回读：Bootloader locked、`verifiedbootstate=green`、`veritymode=enforcing`。没有解锁后常见的 DRM/HDCP 降级风险；本仓库没有逐项测 4K 流媒体画质，因此不写“零损失”这样的绝对话。
+2. **拿回苹果生态组件。** 回读到 `com.sony.dtv.airplayapp`、`com.sony.dtv.homekit`。iPhone/Mac 投屏和 HomeKit 联动是否在你家网络可用，还要放行 `unlock.me.sony.com` 等（A90J 社区帖有经验）；本仓库未做苹果端实测。
+3. **完整 Google TV 生态。** 回读在机：Google TV launcher、Play Store、GMS/GSF、Chromecast（`com.google.android.apps.mediashell`）、Google 助理（`com.google.android.katniss`）、YouTube。机主确认 Google 登录、Play 商店、投屏可用。
+4. **国行的推广桌面和预装服务退场。** 回读默认宿主是 Google TV launcher。注意海外原厂包也会有自己的 preload，不是“零预装”；要删哪个、删后是否影响功能，需要逐项确认。
+5. **可跟随亚太版的更新通道。** 指纹与 build 已变为 PAA 682491。后续是否收到亚太 OTA 还要下一次更新实测，不写成“已经全通”。
+
+**适合**：电视所在网络能稳定访问 Google / Sony 海外服务，能接受恢复出厂和数据清空，能用终端/ADB 排障，并接受单程票风险的人。  
+**不适合**：主要给长辈看国内节目、没有海外网络、无法物理按到机身电源键、需要即时回滚的人。
+
+## 本次具备的前提条件（不是默认人人都有）
+
+- **家庭网络自带境外出口**：不只是电脑能翻，电视自身也要能稳定访问 Google、Sony 海外服务；初始化向导和 Google 登录都依赖它。出口最好与选择地区一致。
+- **一台能跑终端 / ADB 的电脑**：这次由 **DeepSeek Harness 的 agent** 在本机终端 + ADB 完成全过程；不是只开网页聊天框就能自动执行。
+- 会用 ADB、能读 logcat、能从 Sony 官方支持页下载并校验 SHA-256。本次没有用 USB 盘、UART，也没有解锁 Bootloader。
+- 型号/版本组合对得上：XR-85X95EL、682461、slot `_b`；手上有同平台海外 XR-85X95L 6.8249 PAA 官方包。
+- 电视在支架上，实体电源键和插头够得到（第一次切槽后需要强制恢复出厂）。
+- 接受恢复出厂后重设、数据不保留、短期没有 CN 回退包；写入约 6 分钟，加重启时间另计。
 
 ## 这次成功基线（2026-12-24/25）
 
