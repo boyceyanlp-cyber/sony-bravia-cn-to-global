@@ -1,0 +1,57 @@
+# sony-bravia-cn-to-global
+
+Sony BRAVIA XR-85X95EL（国行，VH22 / Android 12）换到亚太 XR-85X95L Google TV 的一次实测记录，以及一段给 DeepSeek/AI 助手的提示词。
+
+> **状态：private draft（2026-12-25）。** 机主报告已进入 Google TV 主界面；恢复出厂后网络 ADB 调试被关闭，尚待重新开启后补最终只读回读（slot / fingerprint / GMS）。公开前请先读完下面的限制。
+
+## 先读
+
+- 不是 Bootloader 解锁，不是 root，也不修改 Sony 签名。用的是 Sony 原厂升级服务 + Sony 自有签名的跨区 OTA，写入非活动的 A/B 槽。
+- **只对特定同平台组合有证据**：本机 XR-85X95EL 对应海外 XR-85X95L；不要把 A90J、X90L 或其他平台的包拿来用。
+- **单程票风险**：切槽后新系统可能要求强制恢复出厂；恢复出厂只清用户数据，**不切回旧槽**。CN 6.8246 与 APAC 6.8249 的 build 都是 682491，不能指望 CN 6.8246 作为即时回退包。
+- 没有本型号的第二个公开复现；不适合无经验用户照抄。
+- 原版固件和带 token 的下载链接不在本仓库内，只给出 Sony 官方支持页线索与校验值。
+
+## 这次成功基线（2026-12-24/25）
+
+| 项 | 值 |
+| --- | --- |
+| 本机 | Sony XR-85X95EL，`BRAVIA_VH22`，Android 12 |
+| 起始构建 | `STT2.230505.001.S158` / `682461`，slot `_b` |
+| 目标构建 | `STT2.230505.001.S176` / `682491`，PKG6.8249 PAA |
+| 目标型号 | XR-85X95L（Asia Pacific） |
+| 内层包 | `sony_dtv0FA80A0CA0AC_00004200_16082491000978.zip`（1,893,102,535 bytes） |
+| 内层包 SHA-256 | `52015a2b01ea3297ea3ff8ad4a6a5b33c0635e9e5254b576999ed3a09d5d77d0` |
+| 外层包 SHA-256 | `58d60db1f58f56339f3461ced3a58562b9c9a20a78c5aa96e5b788996024f7e1` |
+| vbmeta rollback index | `16082491000978` |
+| 用户可见结果 | 切槽后先出现 SONY ↔ Google TV 循环；强制恢复出厂后进入 Google TV |
+| 写入日志 | `onPayloadApplicationComplete(errorCode=0)`；status=6（UPDATED_NEED_REBOOT） |
+
+官方来源线索：Sony Singapore 的 XR-85X95L 支持页（v6.8249，2026-12-16）。固件以 Sony 官方发布为准；本仓库不转载固件本体或带 token 的下载地址。
+
+## 执行摘要
+
+1. 确认 `ro.build.version.incremental=682461`、slot `_b`、`verifiedbootstate=green`、`veritymode=enforcing`；备份应用、设置。
+2. 准备 APAC XR-85X95L 的 Sony 官方包，校验 SHA-256 后解出内层 zip 与 `.dep`，推到 `/storage/emulated/0/sony-update/`。
+3. `pm grant com.sony.dtv.systemupdate android.permission.READ_EXTERNAL_STORAGE`；`pm disable-user --user 0 com.sony.dtv.otaurlprovisioning`。
+4. 通过 ADB 启动 `com.sony.dtv.systemupdate/.service.NddManualAgentService`，action `com.sony.dtv.intent.action.START_UPDATE`，Extra `com.sony.dtv.intent.extra.URL`（内层 zip 的 `file://` 路径）和 `com.sony.dtv.intent.extra.SEAECH_TYPE=0`。
+5. 看 logcat 到 `onPayloadApplicationComplete(errorCode=0)` 与 status=6 才确认写完；本次实测从 status 2→3→4→5→6，约 6 分钟。
+6. `SwitchSlotActivity`（action `com.sony.dtv.intent.action.SHOW_UPDATE_CONFIRMATION`）切槽重启；出现 SONY ↔ Google TV 循环后，断电并按住机身电源键约 10–30 秒强制恢复出厂。
+7. 进入 Google TV 后重新开启网络 ADB，回读验证。
+
+## 实测细节（重要）
+
+- `NddManualAgentService` 在 `dumpsys package` 的 service resolver 里看不到（没有 intent-filter），但 `dumpsys activity services` 能看到，且可由 ADB `am start-foreground-service` 启动。
+- `com.sony.dtv.update`（`Update.apk`）的 `UpdateSessionManagerService` 虽然 exported=true，但 Binder 方法里有 `SignatureVerifier.hasValidSignature(Binder.getCallingUid())`；自签 helper / ADB 调用会被拒，不要走这条路。
+- 本次 `systemupdate` 读 `/storage/emulated/0/...` metadata 时打印过 `Permission denied`（version 为空），系统 UID 的 `UpdateSessionManager` 仍成功接手并 apply；这意味着本次没有可靠证明 `isValidTarget` / 严格版本检查实际执行。
+- `pre-device`：APAC 包是 `Valhalla_PAD`，国行是 `Valhalla_CHD`；`model_id` 字段 APAC `00004200`、国行 `00004600`。这些字段存在，但本次没有被拒绝。
+- 系统设置里的“软件更新”菜单只做联网检查，不提供 USB 入口；不要在它提示“有可用更新”时点“更新电视软件”，那会把 CN 更新装上。
+- 恢复出厂后会关闭网络 ADB；需要重新在“关于 → 版本”连点 7 次并打开网络调试。
+
+## 给 AI 的提示词
+
+见 [prompt.md](prompt.md)。
+
+## 许可
+
+文字内容：CC BY 4.0（见 LICENSE）。
