@@ -25,12 +25,17 @@
 
 ---
 
-## 如何使用本仓库（分工明确）
+## 如何使用本仓库（分工明确 + 成本估算）
 
 - **给人看**：本页 `README.md` 讲清来龙去脉、前置条件与实测证据。
-- **给 Agent 执行**：如果你认可这套思路并准备在自己的电视上尝试，**直接把 [`prompt.md`](prompt.md) 整个文件发给具备本机终端与 ADB 能力的 AI Agent**（例如 DeepSeek Harness + DeepSeek-V4.1 Flash、Claude Code、Codex 等）。
+- **给 Agent 执行**：如果你认可这套思路并准备在自己的电视上尝试，**直接把 [`prompt.md`](prompt.md) 整个文件丢给具备本机终端与 ADB 能力的 AI Agent**（国内门槛最低的组合之一是免费的 **DeepSeek Harness** + **DeepSeek-V4.1 Flash**，也完全兼容 Claude Code、Codex 等）。
 
-[`prompt.md`](prompt.md) 已内置完整的可执行流程与安全护栏：Agent 会先对你的电视做只读体检、核对同平台海外官方包、列出每一步写入命令与后果等你确认后才动手，绝不会盲刷。
+[`prompt.md`](prompt.md) 已打包全部实测路径、参考链接、禁走死路清单与打包命令模板——对方的 AI 读完后**无需再全网乱搜踩坑**，直接进入「本机只读体检 → 核对同平台海外官方包 → 列出命令与后果等你确认 → 执行写槽与回读验收」流程。
+
+### Token 与费用估算（按 DeepSeek-V4.1 Flash 测算）
+
+- **按本仓库提示词直走（推荐）**：全程约 **10～15 轮**工具调用，累计约 **25 万～45 万 tokens**（其中 80%+ 命中上下文缓存，实际新增输入约 3.5 万～6 万、输出约 1 万～3 万），按 DeepSeek-V4.1 Flash 官方费率折合人民币通常仅需 **¥0.2 ～ ¥1**（闲时更低，具体取决于是否开启高强度思考与排查轮次）。
+- **对比从零让 AI 摸索**：容易反复踩 `dumpsys package` 找不到服务、`UpdateSessionManagerService` 签名报错、`SEAECH_TYPE` 拼错、全量倾倒 `logcat` 等弯路，动辄 40～60 轮、消耗 150 万+ tokens 且容易走偏。
 
 ---
 
@@ -38,10 +43,10 @@
 
 - **电视本身具备稳定海外网络**：不只是电脑能访问，电视自身必须能直通 Google 与 Sony 海外服务；恢复出厂后首次进入 Google TV 初始化向导依赖该网络，出口地区建议与目标固件地区一致（例如新加坡 / 香港）。
 - **同平台海外官方签名包**：必须是硬件、主控平台完全对应的海外同代机型官方包（本例 `XR-85X95EL` → 亚太 `XR-85X95L`），切勿跨平台混用。
-- **能跑终端与 ADB 的电脑**：普通网页聊天框无法操作 ADB，需要本机命令行或带终端工具的 AI Agent。
+- **能跑终端与 ADB 的电脑**：普通网页聊天框无法操作 ADB，需要本机命令行或带终端工具的 AI Agent（如 DeepSeek Harness）。
 - **物理够得到机身电源键与电源插头**：首次切槽重启通常需要实体按键触发一次强制恢复出厂。
 
-> **关于风险与底线**：强制恢复出厂会清空用户数据，且**不会切回旧槽**；如果当前国行最新 build 号与目标海外包一致（例如本例均为 `682491`），短期内视为单程票，动手前务必先关闭电视的「自动检查更新」以防国行自动升级堵死版本窗口。本仓库不提供原版固件文件或带时效 token 的直链，请从索尼官方支持页下载并自行核验 SHA-256。
+> **关于风险与底线**：强制恢复出厂会清空用户数据，且**不会切回旧槽**；如果当前国行最新 build 号与目标海外包一致（例如本例均为 `682491`），短期内视为单程票，动手前务必先关闭电视的「自动检查更新」以防国行自动升级堵死版本窗口。本仓库不提供原版固件文件或带时效 token 的直链，请从索尼官方支持页用浏览器下载并核验 SHA-256。
 
 ---
 
@@ -53,7 +58,7 @@
 | 执行环境 | DeepSeek Harness + DeepSeek-V4.1 Flash（本机终端 + 网络 ADB） |
 | 起始版本 | 国行 `STT2.230505.001.S158` / `682461`，活动槽 `_b` |
 | 目标版本 | 亚太 XR-85X95L `PKG6.8249`（PAA，`STT2.230505.001.S176` / `682491`） |
-| 官方线索 | Sony Singapore XR-85X95L 支持页（v6.8249，2026-12-16 发布） |
+| 官方支持入口 | [Sony Singapore 支持页](https://www.sony.com.sg/electronics/support) 搜索 `XR-85X95L`（v6.8249，2026-12-16 发布） |
 | 外层包 SHA-256 | `58d60db1f58f56339f3461ced3a58562b9c9a20a78c5aa96e5b788996024f7e1` |
 | 内层包文件名与大小 | `sony_dtv0FA80A0CA0AC_00004200_16082491000978.zip`（1,893,102,535 bytes） |
 | 内层包 SHA-256 | `52015a2b01ea3297ea3ff8ad4a6a5b33c0635e9e5254b576999ed3a09d5d77d0` |
@@ -87,15 +92,11 @@
 
 ---
 
-## 关键技术细节与避坑速记
+## 参考线索与社区先例
 
-完整执行命令已全部沉淀在 [`prompt.md`](prompt.md)，这里只浓缩最容易踩坑的 5 条一线发现：
-
-1. **服务探测别被 `dumpsys package` 误导**：`com.sony.dtv.systemupdate/.service.NddManualAgentService` 没有声明 intent-filter，在 `dumpsys package` 里看不到，但 `dumpsys activity services` 可见，且 ADB 可直接 `am start-foreground-service` 拉起。
-2. **不要走 `UpdateSessionManagerService` 弯路**：虽然它标了 `exported=true`，但 Binder 内部用 `SignatureVerifier` 校验调用方索尼签名，自签 APK 或普通 ADB 直调会被拒。
-3. **`SEAECH_TYPE` 是索尼原厂代码里的拼错字段**：参数名就是 `com.sony.dtv.intent.extra.SEAECH_TYPE`，千万不要“热心纠正”成 `SEARCH_TYPE`，否则指令失效。
-4. **强制恢复出厂的松手时机**：切槽重启遇到 `SONY ↔ Google TV` 循环属预期现象。拔掉电源 → 按住机身实体电源键不放再插电 → 看到机身白灯亮起或屏幕出现清除圆圈（Erasing）立即松手；若不小心按太久导致自动关机也别慌，清除通常已完成，用遥控器正常开机即可。
-5. **跨区字段与权限现象**：APAC 与国行的 `pre-device`（`Valhalla_PAD` vs `Valhalla_CHD`）及 `model_id`（`00004200` vs `00004600`）不同，且本次 `systemupdate` 读内部存储 metadata 时曾打印 `Permission denied`，但系统 UID 的 `UpdateSessionManager` 仍成功接管并完成写槽。
+- **Chiphell A90J 国行刷港版先例实录**：[AI刷机，让 Codex 把SonyTV A90J 国行刷成了港版](https://www.chiphell.com/thread-2915377-1-1.html)
+- **索尼官方海外支持页入口**（请用浏览器访问检索对应海外型号，官网对命令行 `curl` 有防护拦截）：
+  - [Sony Singapore](https://www.sony.com.sg/electronics/support) · [Sony Asia Pacific](https://www.sony-asia.com/electronics/support) · [Sony Hong Kong](https://www.sony.com.hk/en/electronics/support)
 
 ---
 
